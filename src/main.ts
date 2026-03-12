@@ -19,10 +19,6 @@ const defaultOptions: ImageOptions = {
 }
 
 
-const files = (await api.fetchArticleFiles("draft:images")).files;
-console.log(files);
-
-
 class OptionManager {
     public optionElements = {
         display: {
@@ -39,7 +35,21 @@ class OptionManager {
             percent: document.getElementById("widthType-percent") as HTMLInputElement,
         },
         widthValue: document.getElementById("width") as HTMLInputElement,
-        hoverTextValue: document.getElementById("misc-title") as HTMLTextAreaElement,
+        hoverTextValue: document.getElementById("misc-title") as HTMLInputElement,
+    }
+
+    public constructor() {
+        const inputElementsQuerySelector = ":is(#alignment, #size) :is(input)";
+        this.optionElements.display.block.addEventListener("change", () => {
+            document.querySelectorAll(inputElementsQuerySelector).forEach((element)  => {
+                (element as HTMLInputElement).disabled = false;
+            });
+        });
+        this.optionElements.display.inline.addEventListener("change", () => {
+            document.querySelectorAll(inputElementsQuerySelector).forEach((element)  => {
+                (element as HTMLInputElement).disabled = true;
+            });
+        });
     }
 
     public getOptions(): ImageOptions {
@@ -71,18 +81,33 @@ class OptionManager {
     }
 }
 
+
 class GalleryManager {
-    public images: HTMLImageElement[] = [];
+    public images: HTMLDivElement[] = [];
     public gallery = document.getElementById("podium") as HTMLDivElement;
+    public selectedImage: HTMLImageElement | null = null;
 
     public addImage(fileData: ArticleFile) {
         if (!GalleryManager.isValidFile(fileData)) return;
 
+        const imageWrapper = document.createElement("div");
         const image = document.createElement("img");
         image.src = `https://scpfoundation.net/local--files/draft:images/${fileData.name}`;
         image.alt = fileData.name;
 
-        this.gallery.appendChild(image);
+        const onClickCallback = () => {
+            for (const image of this.images) {
+                image.classList.remove("selected");
+            }
+            this.selectedImage = image;
+            imageWrapper.classList.add("selected");
+            console.warn("SELECTED IMAGE: ", image.src);
+        }
+
+        imageWrapper.addEventListener("click", onClickCallback);
+        imageWrapper.appendChild(image);
+        this.gallery.appendChild(imageWrapper);
+        this.images.push(imageWrapper);
     }
 
     public static isValidFile(fileData: ArticleFile) {
@@ -92,10 +117,63 @@ class GalleryManager {
     }
 }
 
-const galleryManager = new GalleryManager();
-const optionManager = new OptionManager();
-optionManager.setOptions(defaultOptions);
 
-for (const file of files) {
-    galleryManager.addImage(file);
+class Gallery {
+    public galleryManager: GalleryManager = new GalleryManager();
+    public optionManager: OptionManager = new OptionManager();
+    public resultField = document.getElementById("result") as HTMLInputElement;
+
+    public constructor(files: ArticleFile[]) {
+        this.optionManager.setOptions(defaultOptions);
+
+        for (const file of files) this.galleryManager.addImage(file);
+
+        const onClickCallback = () => {  // Constructs the styles
+            const options = this.optionManager.getOptions();
+            const selectedImage = this.galleryManager.selectedImage;
+
+            const alignmentStyle = {
+                left: "margin-right: auto;",
+                center: "margin-inline: auto;",
+                right: "margin-left: auto;",
+            }
+            const widthTypeStyle = {
+                px: "px",
+                percent: "%",
+            }
+
+            if (selectedImage) {
+                const isInline = options.display === "inline";
+                const displayStyleLiteral = isInline ? "height: 1.2lh; vertical-align: bottom;" : "display: block;";
+                const hoverTextLiteral = options.hoverText;
+
+                if (!isInline) {
+                    const alignmentLiteral = alignmentStyle[options.alignment];
+                    const widthLiteral = `width: min(${options.width}${widthTypeStyle[options.widthType]}, 100%);`;
+
+                    this.resultField.value = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
+                } else {
+                    this.resultField.value = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
+                }
+            }
+        }
+
+        for (const imageWrapper of this.galleryManager.images) {
+            imageWrapper.addEventListener("click", onClickCallback);
+        }
+
+        document.querySelectorAll(":is(#settings) :is(input)").forEach((element) => {
+            element.addEventListener("change", onClickCallback);
+        });
+
+    }
+
+    public static composeString(url: string, style: string, hoverText?: string): string {
+        if (hoverText?.length === 0) return `[[image ${url} style="${style}"]]`;
+        return `[[image ${url} title="${hoverText}" style="${style}"]]`;
+    }
 }
+
+
+const files = (await api.fetchArticleFiles("draft:images")).files;
+new Gallery(files)
