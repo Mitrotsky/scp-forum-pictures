@@ -1,0 +1,40 @@
+@import url(https://scpfoundation.net/-/static/fonts/new-fonts.css);
+* {
+  font-family: "Inter", serif;
+}
+textarea {
+  width: calc(100% - 4px);
+  width: -webkit-fill-available;
+  height: 2rem;
+  resize: none;
+  user-select: all;
+}
+div#podium {
+  --gap: 4px;
+  columns: 4 160px;
+  gap: var(--gap);
+}
+div#podium > img {
+  display: block;
+  border: 2px solid #333 !important;
+  box-sizing: border-box;
+  image-rendering: auto;
+  margin-bottom: var(--gap);
+  max-width: 100%;
+  width: 100%;
+  transition: border-color 0.3s ease;
+}
+div#podium > img:hover {
+  border-color: #901 !important;
+}
+
+fieldset#settings {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+fieldset#settings > * {
+  flex: 1 0 120px;
+}
+input#width {
+  max-width: 6ch;
+}

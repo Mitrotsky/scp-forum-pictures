@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css">
+    <title>scp-forum-pictures</title>
+  </head>
+  <body>
+
+    <fieldset id="settings">
+      <legend>Настройки</legend>
+      <fieldset id="alignment">
+        <legend>Положение изображения</legend>
+        <input type="radio" id="alignment-left" name="alignment" value="left"><label for="alignment-left">Слева</label><br>
+        <input type="radio" id="alignment-center" name="alignment" value="center"><label for="alignment-center">По центру</label><br>
+        <input type="radio" id="alignment-right" name="alignment" value="right"><label for="alignment-right">Справа</label>
+      </fieldset>
+      <fieldset id="size">
+        <legend>Размеры изображения</legend>
+        <label for="width">Ширина: </label><input id="width" type="number" minlength="1" maxlength="3" min="0" max="999"><br>
+        <input type="radio" id="widthType-px" name="size-type" value="px"><label for="widthType-px">px</label><br>
+        <input type="radio" id="widthType-percent" name="size-type" value="percent"><label for="widthType-percent">%</label>
+      </fieldset>
+      <fieldset id="misc">
+        <legend>Прочие настройки</legend>
+        <label for="misc-title">Текст при наведении:</label>
+        <textarea id="misc-title"></textarea>
+      </fieldset>
+      <fieldset style="flex: 1 1 40px;">
+        <legend>Размещение</legend>
+        <input type="radio" id="pos-block" name="pos" value="block"><label for="pos-block">Block</label><br>
+        <input type="radio" id="pos-inline" name="pos" value="inline"><label for="pos-inline">Inline</label>
+      </fieldset>
+    </fieldset><br>
+
+    <label for="result">Код для вставки:</label>
+    <textarea id="result" readonly></textarea>
+
+    <div id="podium"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
