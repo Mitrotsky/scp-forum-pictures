@@ -141,20 +141,22 @@ class Gallery {
             const isInline = options.display === "inline";
             const displayStyleLiteral = isInline ? "height: 1.2lh; vertical-align: bottom;" : "display: block;";
             const hoverTextLiteral = options.hoverText;
+            const sourceField = this.resultField.querySelector(".source") as HTMLDivElement;
 
             if (!isInline) {
                 const alignmentLiteral = alignmentStyle[options.alignment];
                 const widthLiteral = `width: min(${options.width}${widthTypeStyle[options.widthType]}, 100%);`;
 
-                this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
+                sourceField.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
             } else {
-                this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
+                sourceField.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
             }
         }
     }
 
     public constructor(files: ArticleFile[]) {
         this.optionManager.setOptions(defaultOptions);
+
         this.resultField.addEventListener("click", () => {
             const contents = this.resultField.children.item(1)?.innerHTML;
             if (contents) {
@@ -165,7 +167,7 @@ class Gallery {
                 document.execCommand('copy');  // Deprecated? Ну и хуй с ним! По крайней мере оно работает.
                 document.body.removeChild(inp);
 
-                const selectedMessageElement = this.resultField.children.item(0) as HTMLDivElement;
+                const selectedMessageElement = this.resultField.querySelector(".copied") as HTMLDivElement;
                 selectedMessageElement.style.opacity = "1";
                 setTimeout(myTimer, 1500);
                 function myTimer() {
