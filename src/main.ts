@@ -101,7 +101,6 @@ class GalleryManager {
             }
             this.selectedImage = image;
             imageWrapper.classList.add("selected");
-            console.warn("SELECTED IMAGE: ", image.src);
         }
 
         imageWrapper.addEventListener("click", onClickCallback);
@@ -121,10 +120,28 @@ class GalleryManager {
 class Gallery {
     public galleryManager: GalleryManager = new GalleryManager();
     public optionManager: OptionManager = new OptionManager();
-    public resultField = document.getElementById("result") as HTMLInputElement;
+    public resultField = document.getElementById("result") as HTMLDivElement;
 
     public constructor(files: ArticleFile[]) {
         this.optionManager.setOptions(defaultOptions);
+        this.resultField.addEventListener("click", () => {
+            const contents = this.resultField.children.item(1)?.innerHTML;
+            if (contents) {
+                const inp = document.createElement('textarea');
+                inp.value = contents;
+                document.body.appendChild(inp);
+                inp.select();
+                document.execCommand('copy');  // Deprecated? Ну и хуй с ним! По крайней мере оно работает.
+                document.body.removeChild(inp);
+
+                const selectedMessageElement = this.resultField.children.item(0) as HTMLDivElement;
+                selectedMessageElement.style.opacity = "1";
+                setTimeout(myTimer, 1500);
+                function myTimer() {
+                    selectedMessageElement.style.opacity = "0";
+                }
+            }
+        });
 
         for (const file of files) this.galleryManager.addImage(file);
 
@@ -151,12 +168,13 @@ class Gallery {
                     const alignmentLiteral = alignmentStyle[options.alignment];
                     const widthLiteral = `width: min(${options.width}${widthTypeStyle[options.widthType]}, 100%);`;
 
-                    this.resultField.value = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
+                    this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
                 } else {
-                    this.resultField.value = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
+                    this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
                 }
             }
         }
+
 
         for (const imageWrapper of this.galleryManager.images) {
             imageWrapper.addEventListener("click", onClickCallback);
