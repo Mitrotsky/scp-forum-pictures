@@ -158,7 +158,7 @@ class Gallery {
         this.optionManager.setOptions(defaultOptions);
 
         this.resultField.addEventListener("click", () => {
-            const contents = this.resultField.children.item(1)?.innerHTML;
+            const contents = this.resultField.querySelector(".source")?.innerHTML;
             if (contents) {
                 const inp = document.createElement('textarea');
                 inp.value = contents;
