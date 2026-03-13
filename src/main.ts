@@ -121,6 +121,37 @@ class Gallery {
     public galleryManager: GalleryManager = new GalleryManager();
     public optionManager: OptionManager = new OptionManager();
     public resultField = document.getElementById("result") as HTMLDivElement;
+    public refreshButton = document.getElementById("refresh") as HTMLButtonElement;
+
+    public onClickCallback = () => {  // Constructs the styles
+        const options = this.optionManager.getOptions();
+        const selectedImage = this.galleryManager.selectedImage;
+
+        const alignmentStyle = {
+            left: "margin-right: auto;",
+            center: "margin-inline: auto;",
+            right: "margin-left: auto;",
+        }
+        const widthTypeStyle = {
+            px: "px",
+            percent: "%",
+        }
+
+        if (selectedImage) {
+            const isInline = options.display === "inline";
+            const displayStyleLiteral = isInline ? "height: 1.2lh; vertical-align: bottom;" : "display: block;";
+            const hoverTextLiteral = options.hoverText;
+
+            if (!isInline) {
+                const alignmentLiteral = alignmentStyle[options.alignment];
+                const widthLiteral = `width: min(${options.width}${widthTypeStyle[options.widthType]}, 100%);`;
+
+                this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
+            } else {
+                this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
+            }
+        }
+    }
 
     public constructor(files: ArticleFile[]) {
         this.optionManager.setOptions(defaultOptions);
@@ -142,48 +173,31 @@ class Gallery {
                 }
             }
         });
+        this.refreshButton.addEventListener("click", async () => {
+            this.refresh((await api.fetchArticleFiles("draft:images")).files);
+        });
+
+        this.refresh(files);
+
+        document.querySelectorAll(":is(#settings) :is(input)").forEach((element) => {
+            element.addEventListener("change", this.onClickCallback);
+        });
+
+    }
+
+    public refresh(files: ArticleFile[]) {
+        // Наивное обновление. todo Нужно сравнивать файлы между обновлениями и обновлять только изменившиеся.
+        if (this.galleryManager.images.length !== 0) {
+            for (const imageWrapper of this.galleryManager.images) imageWrapper.removeEventListener("click", this.onClickCallback);
+            this.galleryManager.images = [];
+            this.galleryManager.gallery.innerHTML = "";
+        }
 
         for (const file of files) this.galleryManager.addImage(file);
 
-        const onClickCallback = () => {  // Constructs the styles
-            const options = this.optionManager.getOptions();
-            const selectedImage = this.galleryManager.selectedImage;
-
-            const alignmentStyle = {
-                left: "margin-right: auto;",
-                center: "margin-inline: auto;",
-                right: "margin-left: auto;",
-            }
-            const widthTypeStyle = {
-                px: "px",
-                percent: "%",
-            }
-
-            if (selectedImage) {
-                const isInline = options.display === "inline";
-                const displayStyleLiteral = isInline ? "height: 1.2lh; vertical-align: bottom;" : "display: block;";
-                const hoverTextLiteral = options.hoverText;
-
-                if (!isInline) {
-                    const alignmentLiteral = alignmentStyle[options.alignment];
-                    const widthLiteral = `width: min(${options.width}${widthTypeStyle[options.widthType]}, 100%);`;
-
-                    this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral, alignmentLiteral, widthLiteral].join(" "), hoverTextLiteral);
-                } else {
-                    this.resultField.children.item(1)!.innerHTML = Gallery.composeString(selectedImage.src, [displayStyleLiteral].join(" "), hoverTextLiteral);
-                }
-            }
-        }
-
-
         for (const imageWrapper of this.galleryManager.images) {
-            imageWrapper.addEventListener("click", onClickCallback);
+            imageWrapper.addEventListener("click", this.onClickCallback);
         }
-
-        document.querySelectorAll(":is(#settings) :is(input)").forEach((element) => {
-            element.addEventListener("change", onClickCallback);
-        });
-
     }
 
     public static composeString(url: string, style: string, hoverText?: string): string {

@@ -59,7 +59,7 @@ div#podium {
 }
 
 fieldset#settings {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
 }
 fieldset#settings > * {
